@@ -152,6 +152,12 @@ describe("db:upgrade", () => {
     expect(ddl.some((d) => /CREATE TABLE `post_analytics`/.test(d))).toBe(false);
   });
 
+  it("空のDBに X 連携のテーブルと一意制約を作る", async () => {
+    await runUpgradeOnce();
+    expect(tables.has("x_connections")).toBe(true);
+    expect(tables.get("x_connections")!.indexes.has("uniq_x_connection_account")).toBe(true);
+  });
+
   it("2回目以降はDDLを1本も流さない（冪等）", async () => {
     await runUpgradeOnce();
     const first = ddl.length;

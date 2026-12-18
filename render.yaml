@@ -36,6 +36,10 @@ services:
         sync: false
       - key: THREADS_APP_SECRET
         sync: false
+      - key: X_CLIENT_ID # X（旧Twitter）連携。未設定なら X は「未設定」表示のまま（docs/x-integration.md）
+        sync: false
+      - key: X_CLIENT_SECRET
+        sync: false
       - key: APP_URL # 例: https://threads-studio-1ol0.onrender.com（OAuthのcallbackに必要）
         sync: false
       - key: ALLOWED_EMAILS # ログインを許可するGoogleアカウント（カンマ区切り）

@@ -283,6 +283,31 @@ const en: Record<string, string> = {
   "件": "",
   "日曜": "Sun",
 
+  // ── X connection ────────────────────────────────────────────────────────
+  "X（旧Twitter）連携": "X (Twitter) connection",
+  "連携済み": "Connected",
+  "未連携": "Not connected",
+  "このアカウントに X を連携しておく準備です。投稿・予約・分析は今後対応予定で、現時点では X に何も投稿しません。": "Prepares an X connection for this account. Posting, scheduling and analytics are planned; nothing is posted to X yet.",
+  "X の開発者アカウントのキーがまだ設定されていません。次の手順で設定すると、ここから連携できるようになります。": "X developer keys are not configured yet. After these steps you can connect from here.",
+  "X の開発者ポータルでアプリを作成し、クレジット（従量課金）を購入する": "Create an app in the X developer portal and buy (pay-per-use) credits",
+  "アプリの「User authentication settings」で OAuth 2.0 を有効にし、種類を「Web App（Confidential client）」、権限を「Read and write」にする": "In the app's User authentication settings, enable OAuth 2.0 as a Web App (confidential client) with Read and write permission",
+  "コールバックURLに次を登録する": "Register this callback URL",
+  "（先に Render の環境変数 APP_URL を設定してください）": "(set the APP_URL environment variable on Render first)",
+  "「Keys and tokens」の OAuth 2.0 Client ID / Client Secret を、Render の環境変数 X_CLIENT_ID / X_CLIENT_SECRET に設定して再デプロイする": "Put the OAuth 2.0 Client ID / Secret from Keys and tokens into X_CLIENT_ID / X_CLIENT_SECRET on Render and redeploy",
+  "詳しい手順は docs/x-integration.md にあります。": "Full steps are in docs/x-integration.md.",
+  "連携日": "Connected on",
+  "トークンを自動更新できない状態です。再連携してください。": "The token cannot be refreshed automatically. Please reconnect.",
+  "再連携リンクを発行": "Issue reconnect link",
+  "X連携を解除しますか？（Xへの投稿データは削除されません）": "Disconnect X? (Nothing on X is deleted.)",
+  "連携を解除": "Disconnect",
+  "X連携を解除しました": "X disconnected",
+  "このアカウントにはまだ X が連携されていません。連携リンクをクライアントに送るか、このブラウザで X にログインして連携してください。": "No X account is connected yet. Send the link to the client, or sign in to X in this browser and connect.",
+  "X連携リンクを発行": "Issue X connect link",
+  "X連携の変更は管理者のみ行えます。": "Only admins can change the X connection.",
+  "このリンクをクライアントに送ってください（7日間有効）。開いて X で「許可」すると連携が完了します。": "Send this link to the client (valid 7 days). Opening it and approving on X completes the connection.",
+  "コピーしました": "Copied",
+  "開く": "Open",
+
   // ── Monthly report (client deliverable) ───────────────────────────────
   "クライアント提出用。集計はこのアカウントのデータだけから作り、文章はAIの下書きを編集して仕上げます。":
     "Client deliverable. Figures come only from this account's data; the narrative starts as an AI draft you edit.",

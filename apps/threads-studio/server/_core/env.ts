@@ -23,6 +23,11 @@ export const ENV = {
   threadsAppId: process.env.THREADS_APP_ID ?? "",
   threadsAppSecret: process.env.THREADS_APP_SECRET ?? "",
 
+  // X（旧Twitter）OAuth 2.0。developer.x.com のアプリの「Keys and tokens」→ OAuth 2.0 Client ID / Secret。
+  // 未設定の間は X 連携は「未設定」と表示されるだけで、どこにも通信しない
+  xClientId: process.env.X_CLIENT_ID ?? "",
+  xClientSecret: process.env.X_CLIENT_SECRET ?? "",
+
   // AIアシスト (OpenAI API)
   openaiApiKey: process.env.OPENAI_API_KEY ?? "",
   openaiModel: process.env.OPENAI_MODEL ?? "gpt-5.6-terra",

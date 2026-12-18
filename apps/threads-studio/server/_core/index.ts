@@ -6,6 +6,7 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { mediaHandler } from "../mediaHandler";
 import { threadsConnectHandler } from "../threadsConnectHandler";
+import { xConnectHandler } from "../xConnectHandler";
 import { appRouter } from "../routers";
 import { registerIntegrationRoutes } from "../integration";
 import { startInternalScheduler } from "../cron";
@@ -52,6 +53,8 @@ async function startServer() {
   app.get("/api/media/:token", mediaHandler);
   // Threads連携（クライアントが自分で許可して戻ってくる先。未ログインで到達する）
   app.get("/api/threads/callback", threadsConnectHandler);
+  // X（旧Twitter）連携のコールバック
+  app.get("/api/x/callback", xConnectHandler);
   // Scheduled cron handlers — must be before Vite/static fallthrough
   app.post("/api/scheduled/tick", tickHandler);
   app.post("/api/scheduled/morning-post", morningPostHandler);
