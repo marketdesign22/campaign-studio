@@ -577,6 +577,116 @@ function ReplyTemplateEditor({
  * キーワードに一致した返信へ、この定型文を「案」として受信箱に出す。
  * 実際に送るかどうかは必ず利用者が受信箱で選ぶ（自動送信はしない）。
  */
+/**
+ * X（旧Twitter）連携。接続の土台のみ（投稿・予約・分析は今後）。
+ * キー未設定の間は手順だけを見せ、どこにも通信しない。トークンは画面に出さない。
+ */
+function XConnectionCard() {
+  const { t, locale } = useI18n();
+  const utils = trpc.useUtils();
+  const { data: me } = trpc.auth.me.useQuery();
+  const isAdmin = me?.role === "admin";
+  const { data: status } = trpc.x.status.useQuery();
+  const [link, setLink] = useState<string | null>(null);
+  const linkMut = trpc.x.createConnectLink.useMutation({
+    onSuccess: (r) => setLink(r.url),
+    onError: (e) => toast.error(e.message),
+  });
+  const disconnectMut = trpc.x.disconnect.useMutation({
+    onSuccess: () => { toast.success(t("X連携を解除しました")); setLink(null); utils.x.status.invalidate(); },
+    onError: (e) => toast.error(e.message),
+  });
+  const copy = (text: string) => navigator.clipboard?.writeText(text).then(() => toast.success(t("コピーしました")), () => undefined);
+  const conn = status?.connection ?? null;
+
+  return (
+    <Card className="border shadow-none">
+      <CardHeader className="pb-3">
+        <CardTitle className="font-display text-base font-semibold flex items-center gap-2">
+          <AtSign className="h-4 w-4" />{t("X（旧Twitter）連携")}
+          <span className={`ml-1 text-[11px] font-normal rounded-full px-2 py-0.5 border ${conn ? "border-emerald-300 text-emerald-700" : status?.configured ? "border-muted-foreground/30 text-muted-foreground" : "border-amber-300 text-amber-700"}`}>
+            {conn ? t("連携済み") : status?.configured ? t("未連携") : t("未設定")}
+          </span>
+        </CardTitle>
+        <CardDescription>
+          {t("このアカウントに X を連携しておく準備です。投稿・予約・分析は今後対応予定で、現時点では X に何も投稿しません。")}
+        </CardDescription>
+      </CardHeader>
+      <Separator />
+      <CardContent className="pt-5 space-y-4 text-sm">
+        {!status ? (
+          <p className="text-muted-foreground">{t("読み込み中...")}</p>
+        ) : !status.configured ? (
+          <div className="space-y-3">
+            <p>{t("X の開発者アカウントのキーがまだ設定されていません。次の手順で設定すると、ここから連携できるようになります。")}</p>
+            <ol className="list-decimal pl-5 space-y-1.5 text-muted-foreground">
+              <li>{t("X の開発者ポータルでアプリを作成し、クレジット（従量課金）を購入する")}</li>
+              <li>{t("アプリの「User authentication settings」で OAuth 2.0 を有効にし、種類を「Web App（Confidential client）」、権限を「Read and write」にする")}</li>
+              <li>
+                {t("コールバックURLに次を登録する")}:
+                {status.callbackUrl ? (
+                  <span className="ml-1 inline-flex items-center gap-1">
+                    <code className="font-mono text-xs bg-muted rounded px-1.5 py-0.5 break-all">{status.callbackUrl}</code>
+                    <Button size="icon" variant="ghost" className="h-6 w-6" aria-label={t("コピー")} onClick={() => copy(status.callbackUrl!)}><Copy className="h-3 w-3" /></Button>
+                  </span>
+                ) : (
+                  <span className="ml-1 text-amber-700">{t("（先に Render の環境変数 APP_URL を設定してください）")}</span>
+                )}
+              </li>
+              <li>{t("「Keys and tokens」の OAuth 2.0 Client ID / Client Secret を、Render の環境変数 X_CLIENT_ID / X_CLIENT_SECRET に設定して再デプロイする")}</li>
+            </ol>
+            <p className="text-xs text-muted-foreground">{t("詳しい手順は docs/x-integration.md にあります。")}</p>
+          </div>
+        ) : conn ? (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <CheckCircle className="h-4 w-4 text-emerald-600" />
+              <span className="font-medium">{conn.username ? `@${conn.username}` : t("連携済み")}</span>
+              <span className="text-xs text-muted-foreground">{t("連携日")}: {new Date(conn.connectedAt).toLocaleDateString(locale)}</span>
+            </div>
+            {!conn.hasRefreshToken && (
+              <p className="text-xs text-amber-700 flex items-start gap-1.5"><AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0" />{t("トークンを自動更新できない状態です。再連携してください。")}</p>
+            )}
+            {isAdmin && (
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="outline" disabled={linkMut.isPending} onClick={() => linkMut.mutate()}>
+                  <RefreshCw className="h-4 w-4 mr-1.5" />{t("再連携リンクを発行")}
+                </Button>
+                <Button size="sm" variant="outline" className="text-destructive" disabled={disconnectMut.isPending}
+                  onClick={() => { if (window.confirm(t("X連携を解除しますか？（Xへの投稿データは削除されません）"))) disconnectMut.mutate(); }}>
+                  <Trash2 className="h-4 w-4 mr-1.5" />{t("連携を解除")}
+                </Button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-muted-foreground">{t("このアカウントにはまだ X が連携されていません。連携リンクをクライアントに送るか、このブラウザで X にログインして連携してください。")}</p>
+            {isAdmin ? (
+              <Button size="sm" disabled={linkMut.isPending} onClick={() => linkMut.mutate()}>
+                <Link2 className="h-4 w-4 mr-1.5" />{linkMut.isPending ? t("発行中...") : t("X連携リンクを発行")}
+              </Button>
+            ) : (
+              <p className="text-xs text-muted-foreground">{t("X連携の変更は管理者のみ行えます。")}</p>
+            )}
+          </div>
+        )}
+
+        {link && (
+          <div className="rounded-lg border bg-muted/40 p-3 space-y-2">
+            <p className="text-xs text-muted-foreground">{t("このリンクをクライアントに送ってください（7日間有効）。開いて X で「許可」すると連携が完了します。")}</p>
+            <div className="flex items-center gap-2">
+              <Input readOnly value={link} className="font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
+              <Button size="icon" variant="outline" aria-label={t("コピー")} onClick={() => copy(link)}><Copy className="h-4 w-4" /></Button>
+              <Button size="icon" variant="outline" aria-label={t("開く")} onClick={() => window.open(link, "_blank", "noopener,noreferrer")}><ExternalLink className="h-4 w-4" /></Button>
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 function ReplyTemplatesCard() {
   const { t } = useI18n();
   const utils = trpc.useUtils();
@@ -880,6 +990,9 @@ export default function Settings() {
           </Button>
         </CardContent>
       </Card>
+
+      {/* X（旧Twitter）連携（per account） */}
+      {hasAccounts && <XConnectionCard />}
 
       {/* Trend research (per account) */}
       {hasAccounts && <ClientProfileReaderCard />}

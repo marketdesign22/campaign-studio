@@ -9,7 +9,7 @@ import {
   contentStrategies, contentStrategyItems, conversionEventRevisions, conversionEvents, conversionGoals,
   engagementComments, followerSnapshots, media, postAnalytics, postLogs, postQualityChecks, postQualityFindings,
   posts, replyTemplates, settings, threadReplies, trendAnalyses, trendPosts, trendSettings, users,
-  weeklyReviews, accountInsightsDaily, kpiTargets, postAnalyticsDaily, reports,
+  weeklyReviews, accountInsightsDaily, kpiTargets, postAnalyticsDaily, reports, xConnections,
 } from "../drizzle/schema";
 import type { AccountScope } from "./accountScope";
 import { ENV } from "./_core/env";
@@ -1570,3 +1570,42 @@ export async function countEngagementCommentsForTarget(accountId: number, target
     .where(and(eq(engagementComments.accountId, accountId), eq(engagementComments.targetExternalId, targetExternalId)));
   return Number(rows[0]?.c ?? 0);
 }
+
+// ── X（旧Twitter）連携 ─────────────────────────────────────────────────────
+
+export async function getXConnection(accountId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const rows = await db.select().from(xConnections).where(eq(xConnections.accountId, accountId)).limit(1);
+  return rows[0];
+}
+
+export type UpsertXConnection = {
+  accountId: number; xUserId: string; xUsername: string | null; accessToken: string;
+  refreshToken: string | null; tokenExpiresAt: Date | null; scopes: string | null;
+};
+
+/** 連携・再連携。同じクライアントアカウントの行はトークンを差し替える */
+export async function upsertXConnection(row: UpsertXConnection) {
+  const db = await getDb();
+  if (!db) throw new Error("DB unavailable");
+  const { accountId, ...rest } = row;
+  await db.insert(xConnections).values({ accountId, ...rest, connectedAt: new Date() })
+    .onDuplicateKeyUpdate({ set: { ...rest, connectedAt: new Date() } });
+}
+
+/** トークン更新の結果だけを書く（ユーザー名などは触らない） */
+export async function updateXConnectionTokens(
+  accountId: number, tokens: { accessToken: string; refreshToken: string | null; tokenExpiresAt: Date | null }
+) {
+  const db = await getDb();
+  if (!db) return;
+  await db.update(xConnections).set(tokens).where(eq(xConnections.accountId, accountId));
+}
+
+export async function deleteXConnection(accountId: number) {
+  const db = await getDb();
+  if (!db) return;
+  await db.delete(xConnections).where(eq(xConnections.accountId, accountId));
+}
+

@@ -613,6 +613,23 @@ async function main() {
     )
   `);
 
+  // ── X（旧Twitter）連携（追加のみ） ─────────────────────────────────────
+  await createTable("x_connections", `
+    CREATE TABLE \`x_connections\` (
+      \`id\` int AUTO_INCREMENT PRIMARY KEY,
+      \`accountId\` int NOT NULL,
+      \`xUserId\` varchar(64) NOT NULL,
+      \`xUsername\` varchar(64) NULL,
+      \`accessToken\` text NOT NULL,
+      \`refreshToken\` text NULL,
+      \`tokenExpiresAt\` timestamp NULL,
+      \`scopes\` varchar(255) NULL,
+      \`connectedAt\` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      \`updatedAt\` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      UNIQUE KEY \`uniq_x_connection_account\` (\`accountId\`)
+    )
+  `);
+
   // ── 大漁マーケットOS 統合（追加のみ。既存テーブルは変更しない） ────────────
   for (const t of INTEGRATION_TABLES) await createTable(t.table, t.ddl);
   for (const i of INTEGRATION_INDEXES) await addIndex(i.table, i.index, i.columns);

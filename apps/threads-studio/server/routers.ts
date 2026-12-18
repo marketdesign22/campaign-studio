@@ -15,6 +15,7 @@ import { trendsRouter } from "./routers/trends";
 import { repliesRouter } from "./routers/replies";
 import { engagementRouter } from "./routers/engagement";
 import { reportsRouter } from "./routers/reports";
+import { xRouter } from "./routers/x";
 import { clientProfileRouter } from "./routers/clientProfile";
 import { conversionsRouter } from "./routers/conversions";
 import { strategiesRouter } from "./routers/strategies";
@@ -36,6 +37,7 @@ export const appRouter = router({
   replies: repliesRouter,
   engagement: engagementRouter,
   reports: reportsRouter,
+  x: xRouter,
   clientProfile: clientProfileRouter,
   conversions: conversionsRouter,
   strategies: strategiesRouter,

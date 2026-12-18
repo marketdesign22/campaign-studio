@@ -606,3 +606,29 @@ export const postQualityChecks = mysqlTable("post_quality_checks", {
 export const postQualityFindings = mysqlTable("post_quality_findings", {
   id: int("id").autoincrement().primaryKey(), accountId: int("accountId").notNull(), qualityCheckId: int("qualityCheckId").notNull(), code: varchar("code", { length: 60 }).notNull(), status: varchar("status", { length: 16 }).notNull(), message: varchar("message", { length: 500 }).notNull(), reason: varchar("reason", { length: 500 }).notNull(), evidence: varchar("evidence", { length: 500 }).notNull(), severity: int("severity").notNull(), suggestion: varchar("suggestion", { length: 500 }).notNull(), autoFixable: boolean("autoFixable").default(false).notNull(), humanReview: boolean("humanReview").default(false).notNull(), deterministic: boolean("deterministic").default(false).notNull(), createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [index("idx_quality_finding_check").on(table.accountId, table.qualityCheckId)]);
+
+/**
+ * X（旧Twitter）連携。クライアントアカウント1件につき X アカウント1件まで。
+ *
+ * accounts 行とは別テーブルにしている。スケジューラ・トレンド収集・受信箱は accounts を
+ * 全件回して Threads API を呼ぶため、X を accounts の一種にすると X のトークンで
+ * Threads を叩いてしまう。X の投稿・分析を作るときは、この行を明示的に使う。
+ * トークンはクライアントへは返さない（routers/x.ts でマスク）。
+ */
+export const xConnections = mysqlTable("x_connections", {
+  id: int("id").autoincrement().primaryKey(),
+  accountId: int("accountId").notNull(),
+  xUserId: varchar("xUserId", { length: 64 }).notNull(),
+  xUsername: varchar("xUsername", { length: 64 }),
+  accessToken: text("accessToken").notNull(),
+  /** offline.access で発行される。アクセストークン（約2時間）の更新に使う */
+  refreshToken: text("refreshToken"),
+  tokenExpiresAt: timestamp("tokenExpiresAt"),
+  /** 実際に許可されたスコープ（空白区切り） */
+  scopes: varchar("scopes", { length: 255 }),
+  connectedAt: timestamp("connectedAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => [uniqueIndex("uniq_x_connection_account").on(table.accountId)]);
+
+export type XConnection = typeof xConnections.$inferSelect;
+
